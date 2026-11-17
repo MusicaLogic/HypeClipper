@@ -349,7 +349,7 @@ void HypeClipperAudioProcessorEditor::configureMeter(
 
     slider.setColour(
         juce::Slider::trackColourId,
-        VisualStyle::Palette::red.disabled);
+        VisualStyle::Palette::red.dim);
 
     slider.setColour(
         juce::Slider::backgroundColourId,
@@ -404,7 +404,8 @@ void HypeClipperAudioProcessorEditor::configureLockButton()
 float HypeClipperAudioProcessorEditor::getLockedPost(
     float preDb) const
 {
-    return -16*(preDb/48);
+    return exp(2.89035 - 0.08*preDb) - 18;
+//    return -16*(preDb/48);
 //    return -0.6f*preDb;
 }
 

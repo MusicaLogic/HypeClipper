@@ -36,11 +36,23 @@ HypeClipperAudioProcessor::HypeClipperAudioProcessor()
         createParameterLayout())
 #endif
 {
+    parameters.addParameterListener("pre", this);
+    parameters.addParameterListener("bias", this);
+    parameters.addParameterListener("post", this);
+    parameters.addParameterListener("tube", this);
+    
+    parameters.addParameterListener("lock", this);
 }
 
 //==============================================================================
 HypeClipperAudioProcessor::~HypeClipperAudioProcessor()
 {
+    parameters.removeParameterListener("pre", this);
+    parameters.removeParameterListener("bias", this);
+    parameters.removeParameterListener("post", this);
+    parameters.removeParameterListener("tube", this);
+    
+    parameters.removeParameterListener("lock", this);
 }
 
 //==============================================================================
@@ -190,15 +202,13 @@ void HypeClipperAudioProcessor::prepareToPlay(
             sampleRate,
             getTotalNumInputChannels());
     
-    parameters.addParameterListener("pre", this);
-    parameters.addParameterListener("bias", this);
-    parameters.addParameterListener("post", this);
-    parameters.addParameterListener("tube", this);
-    
-    parameters.addParameterListener("lock", this);
-    
-    hypeClipper.setPreGain(parameters.getRawParameterValue("pre")->load());
-    hypeClipper.setPostGain(parameters.getRawParameterValue("post")->load());
+    hypeClipper.setPreGain(
+        juce::Decibels::decibelsToGain(
+            parameters.getRawParameterValue("pre")->load()));
+
+    hypeClipper.setPostGain(
+        juce::Decibels::decibelsToGain(
+            parameters.getRawParameterValue("post")->load()));
     hypeClipper.setBias(parameters.getRawParameterValue("bias")->load());
     hypeClipper.setSagDepth(parameters.getRawParameterValue("tube")->load());
 }
