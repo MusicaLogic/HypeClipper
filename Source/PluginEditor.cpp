@@ -404,7 +404,7 @@ void HypeClipperAudioProcessorEditor::configureLockButton()
 float HypeClipperAudioProcessorEditor::getLockedPost(
     float preDb) const
 {
-    return exp(2.89035 - 0.08*preDb) - 18;
+    return exp(3.1789535 - 0.05*preDb) - 24;
 //    return -16*(preDb/48);
 //    return -0.6f*preDb;
 }
