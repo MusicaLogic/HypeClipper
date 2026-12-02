@@ -9,31 +9,33 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
+namespace HypeClipper{
+
 //==============================================================================
 HypeClipperAudioProcessor::HypeClipperAudioProcessor()
 #ifndef JucePlugin_PreferredChannelConfigurations
-    : AudioProcessor(
-        BusesProperties()
-
-       #if ! JucePlugin_IsMidiEffect
-        #if ! JucePlugin_IsSynth
-            .withInput(
-                "Input",
-                juce::AudioChannelSet::stereo(),
-                true)
-        #endif
-
-            .withOutput(
-                "Output",
-                juce::AudioChannelSet::stereo(),
-                true)
-       #endif
-    ),
-    parameters(
-        *this,
-        nullptr,
-        "PARAMETERS",
-        createParameterLayout())
+: AudioProcessor(
+                 BusesProperties()
+                 
+#if ! JucePlugin_IsMidiEffect
+#if ! JucePlugin_IsSynth
+                 .withInput(
+                            "Input",
+                            juce::AudioChannelSet::stereo(),
+                            true)
+#endif
+                 
+                 .withOutput(
+                             "Output",
+                             juce::AudioChannelSet::stereo(),
+                             true)
+#endif
+                 ),
+parameters(
+           *this,
+           nullptr,
+           "PARAMETERS",
+           createParameterLayout())
 #endif
 {
     parameters.addParameterListener("pre", this);
@@ -60,51 +62,51 @@ juce::AudioProcessorValueTreeState::ParameterLayout
 HypeClipperAudioProcessor::createParameterLayout()
 {
     std::vector<std::unique_ptr<juce::RangedAudioParameter>> params;
-
+    
     // Pre gain
     params.push_back(
-        std::make_unique<juce::AudioParameterFloat>(
-            juce::ParameterID { "pre", 1 },
-            "Pre",
-            juce::NormalisableRange<float>(
-                0.0f,
-                48.0f,
-                0.01f),
-            0.0f));
-
+                     std::make_unique<juce::AudioParameterFloat>(
+                                                                 juce::ParameterID { "pre", 1 },
+                                                                 "Pre",
+                                                                 juce::NormalisableRange<float>(
+                                                                                                0.0f,
+                                                                                                48.0f,
+                                                                                                0.01f),
+                                                                 0.0f));
+    
     // Bias
     params.push_back(
-        std::make_unique<juce::AudioParameterFloat>(
-            juce::ParameterID { "bias", 1 },
-            "Bias",
-            juce::NormalisableRange<float>(
-                0.0f,
-                1.0f,
-                0.001f),
-            0.0f));
+                     std::make_unique<juce::AudioParameterFloat>(
+                                                                 juce::ParameterID { "bias", 1 },
+                                                                 "Bias",
+                                                                 juce::NormalisableRange<float>(
+                                                                                                0.0f,
+                                                                                                1.0f,
+                                                                                                0.001f),
+                                                                 0.0f));
     
     // Tube / sag depth
     params.push_back(
-        std::make_unique<juce::AudioParameterFloat>(
-            juce::ParameterID { "tube", 1 },
-            "Tube",
-            juce::NormalisableRange<float>(
-                0.0f,
-                1.0f,
-                0.001f),
-            0.5f));
-
+                     std::make_unique<juce::AudioParameterFloat>(
+                                                                 juce::ParameterID { "tube", 1 },
+                                                                 "Tube",
+                                                                 juce::NormalisableRange<float>(
+                                                                                                0.0f,
+                                                                                                1.0f,
+                                                                                                0.001f),
+                                                                 0.5f));
+    
     // Post gain multiplier
     params.push_back(
-        std::make_unique<juce::AudioParameterFloat>(
-            juce::ParameterID { "post", 1 },
-            "Post",
-            juce::NormalisableRange<float>(
-                -30.0f,
-                0.0f,
-                0.001f),
-            0.0f));
-
+                     std::make_unique<juce::AudioParameterFloat>(
+                                                                 juce::ParameterID { "post", 1 },
+                                                                 "Post",
+                                                                 juce::NormalisableRange<float>(
+                                                                                                -30.0f,
+                                                                                                0.0f,
+                                                                                                0.001f),
+                                                                 0.0f));
+    
     // UI state.
     //
     // The processor does not need to interpret this.
@@ -112,11 +114,11 @@ HypeClipperAudioProcessor::createParameterLayout()
     // controlled independently or through the Pre/Post
     // relationship.
     params.push_back(
-        std::make_unique<juce::AudioParameterBool>(
-            juce::ParameterID { "lock", 1 },
-            "Lock",
-            true));
-
+                     std::make_unique<juce::AudioParameterBool>(
+                                                                juce::ParameterID { "lock", 1 },
+                                                                "Lock",
+                                                                true));
+    
     return {
         params.begin(),
         params.end()
@@ -131,29 +133,29 @@ const juce::String HypeClipperAudioProcessor::getName() const
 
 bool HypeClipperAudioProcessor::acceptsMidi() const
 {
-   #if JucePlugin_WantsMidiInput
+#if JucePlugin_WantsMidiInput
     return true;
-   #else
+#else
     return false;
-   #endif
+#endif
 }
 
 bool HypeClipperAudioProcessor::producesMidi() const
 {
-   #if JucePlugin_ProducesMidiOutput
+#if JucePlugin_ProducesMidiOutput
     return true;
-   #else
+#else
     return false;
-   #endif
+#endif
 }
 
 bool HypeClipperAudioProcessor::isMidiEffect() const
 {
-   #if JucePlugin_IsMidiEffect
+#if JucePlugin_IsMidiEffect
     return true;
-   #else
+#else
     return false;
-   #endif
+#endif
 }
 
 double HypeClipperAudioProcessor::getTailLengthSeconds() const
@@ -184,31 +186,31 @@ const juce::String HypeClipperAudioProcessor::getProgramName(int index)
 }
 
 void HypeClipperAudioProcessor::changeProgramName(
-    int index,
-    const juce::String& newName)
+                                                  int index,
+                                                  const juce::String& newName)
 {
     juce::ignoreUnused(index, newName);
 }
 
 //==============================================================================
 void HypeClipperAudioProcessor::prepareToPlay(
-    double sampleRate,
-    int samplesPerBlock)
+                                              double sampleRate,
+                                              int samplesPerBlock)
 {
     juce::ignoreUnused(sampleRate, samplesPerBlock);
     
-//    hypeClipper.prepare(sampleRate);
+    //    hypeClipper.prepare(sampleRate);
     hypeClipper.prepare(
-            sampleRate,
-            getTotalNumInputChannels());
+                        sampleRate,
+                        getTotalNumInputChannels());
     
     hypeClipper.setPreGain(
-        juce::Decibels::decibelsToGain(
-            parameters.getRawParameterValue("pre")->load()));
-
+                           juce::Decibels::decibelsToGain(
+                                                          parameters.getRawParameterValue("pre")->load()));
+    
     hypeClipper.setPostGain(
-        juce::Decibels::decibelsToGain(
-            parameters.getRawParameterValue("post")->load()));
+                            juce::Decibels::decibelsToGain(
+                                                           parameters.getRawParameterValue("post")->load()));
     hypeClipper.setBias(parameters.getRawParameterValue("bias")->load());
     hypeClipper.setSagDepth(parameters.getRawParameterValue("tube")->load());
 }
@@ -222,101 +224,101 @@ void HypeClipperAudioProcessor::releaseResources()
 #ifndef JucePlugin_PreferredChannelConfigurations
 
 bool HypeClipperAudioProcessor::isBusesLayoutSupported(
-    const BusesLayout& layouts) const
+                                                       const BusesLayout& layouts) const
 {
-   #if JucePlugin_IsMidiEffect
-
+#if JucePlugin_IsMidiEffect
+    
     juce::ignoreUnused(layouts);
     return true;
-
-   #else
-
+    
+#else
+    
     if (layouts.getMainOutputChannelSet()
-            != juce::AudioChannelSet::mono()
+        != juce::AudioChannelSet::mono()
         && layouts.getMainOutputChannelSet()
-            != juce::AudioChannelSet::stereo())
+        != juce::AudioChannelSet::stereo())
     {
         return false;
     }
-
-   #if ! JucePlugin_IsSynth
-
+    
+#if ! JucePlugin_IsSynth
+    
     if (layouts.getMainOutputChannelSet()
-            != layouts.getMainInputChannelSet())
+        != layouts.getMainInputChannelSet())
     {
         return false;
     }
-
-   #endif
-
+    
+#endif
+    
     return true;
-
-   #endif
+    
+#endif
 }
 
 #endif
 
 //==============================================================================
 void HypeClipperAudioProcessor::processBlock(
-    juce::AudioBuffer<float>& buffer,
-    juce::MidiBuffer& midiMessages)
+                                             juce::AudioBuffer<float>& buffer,
+                                             juce::MidiBuffer& midiMessages)
 {
     juce::ignoreUnused(midiMessages);
-
+    
     juce::ScopedNoDenormals noDenormals;
     
     float* channelPointers[2];
-
+    
     for (int channel = 0;
          channel < buffer.getNumChannels();
          ++channel)
     {
         channelPointers[channel] =
-            buffer.getWritePointer(channel);
+        buffer.getWritePointer(channel);
     }
-
-    hypeClipper.processWithLevels(
-        channelPointers,
-        buffer.getNumChannels(),
-        buffer.getNumSamples());
-
-    inputLevelDb.store(
-        hypeClipper.getInputLevelDb());
-
-    outputLevelDb.store(
-        hypeClipper.getOutputLevelDb());
     
-//    float inputPeak = 0.0f;
-//    float outputPeak = 0.0f;
-//    
-//    for (int channel = 0;
-//         channel < buffer.getNumChannels();
-//         ++channel)
-//    {
-//        hypeClipper.processWithLevels(
-//            buffer.getWritePointer(channel),
-//            buffer.getNumSamples());
-//    }
-//    // update all 
-//    hypeClipper.updateLevelMeters(inputPeak, outputPeak, buffer.getNumSamples());
-//    
-//    inputLevelDb.store(
-//           juce::Decibels::gainToDecibels(inputPeak));
-//    outputLevelDb.store(
-//            juce::Decibels::gainToDecibels(outputPeak));
-
+    hypeClipper.processWithLevels(
+                                  channelPointers,
+                                  buffer.getNumChannels(),
+                                  buffer.getNumSamples());
+    
+    inputLevelDb.store(
+                       hypeClipper.getInputLevelDb());
+    
+    outputLevelDb.store(
+                        hypeClipper.getOutputLevelDb());
+    
+    //    float inputPeak = 0.0f;
+    //    float outputPeak = 0.0f;
+    //
+    //    for (int channel = 0;
+    //         channel < buffer.getNumChannels();
+    //         ++channel)
+    //    {
+    //        hypeClipper.processWithLevels(
+    //            buffer.getWritePointer(channel),
+    //            buffer.getNumSamples());
+    //    }
+    //    // update all
+    //    hypeClipper.updateLevelMeters(inputPeak, outputPeak, buffer.getNumSamples());
+    //
+    //    inputLevelDb.store(
+    //           juce::Decibels::gainToDecibels(inputPeak));
+    //    outputLevelDb.store(
+    //            juce::Decibels::gainToDecibels(outputPeak));
+    
 }
 
 void HypeClipperAudioProcessor::parameterChanged(const juce::String& id, float newValue)
 {
     if(id == "pre"){
         hypeClipper.setPreGain(
-            juce::Decibels::decibelsToGain(newValue) );
+                               juce::Decibels::decibelsToGain(newValue) );
     }else if(id == "bias"){
         hypeClipper.setBias(newValue);
     }else if(id == "post"){
         hypeClipper.setPostGain(
-             juce::Decibels::decibelsToGain(newValue) );
+                                juce::Decibels::decibelsToGain(newValue) );
     }else if (id == "tube")
     {
         // UI: 0...1
@@ -340,36 +342,38 @@ HypeClipperAudioProcessor::createEditor()
 
 //==============================================================================
 void HypeClipperAudioProcessor::getStateInformation(
-    juce::MemoryBlock& destData)
+                                                    juce::MemoryBlock& destData)
 {
     auto state = parameters.copyState();
-
+    
     if (auto xml = state.createXml())
         copyXmlToBinary(*xml, destData);
 }
 
 void HypeClipperAudioProcessor::setStateInformation(
-    const void* data,
-    int sizeInBytes)
+                                                    const void* data,
+                                                    int sizeInBytes)
 {
     auto xml = getXmlFromBinary(
-        data,
-        sizeInBytes);
-
+                                data,
+                                sizeInBytes);
+    
     if (xml == nullptr)
         return;
-
+    
     auto state =
-        juce::ValueTree::fromXml(*xml);
-
+    juce::ValueTree::fromXml(*xml);
+    
     if (!state.isValid())
         return;
-
+    
     parameters.replaceState(state);
+}
+
 }
 
 //==============================================================================
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
-    return new HypeClipperAudioProcessor();
+    return new HypeClipper::HypeClipperAudioProcessor();
 }

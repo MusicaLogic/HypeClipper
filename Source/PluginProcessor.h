@@ -11,57 +11,59 @@
 #include <JuceHeader.h>
 #include "DSP/HypeClipper.h"
 
+namespace HypeClipper{
+
 //==============================================================================
 class HypeClipperAudioProcessor
-    : public juce::AudioProcessor,
-        public juce::AudioProcessorValueTreeState::Listener
+: public juce::AudioProcessor,
+public juce::AudioProcessorValueTreeState::Listener
 {
-public:
+    public:
     //==============================================================================
     HypeClipperAudioProcessor();
     ~HypeClipperAudioProcessor() override;
-
+    
     //==============================================================================
     void prepareToPlay(double sampleRate, int samplesPerBlock) override;
     void releaseResources() override;
-
-   #ifndef JucePlugin_PreferredChannelConfigurations
+    
+#ifndef JucePlugin_PreferredChannelConfigurations
     bool isBusesLayoutSupported(const BusesLayout& layouts) const override;
-   #endif
-
+#endif
+    
     void processBlock(
-        juce::AudioBuffer<float>&,
-        juce::MidiBuffer&) override;
-
+                      juce::AudioBuffer<float>&,
+                      juce::MidiBuffer&) override;
+    
     //==============================================================================
     juce::AudioProcessorEditor* createEditor() override;
     bool hasEditor() const override;
-
+    
     //==============================================================================
     const juce::String getName() const override;
-
+    
     bool acceptsMidi() const override;
     bool producesMidi() const override;
     bool isMidiEffect() const override;
     double getTailLengthSeconds() const override;
-
+    
     //==============================================================================
     int getNumPrograms() override;
     int getCurrentProgram() override;
     void setCurrentProgram(int index) override;
     const juce::String getProgramName(int index) override;
     void changeProgramName(
-        int index,
-        const juce::String& newName) override;
-
+                           int index,
+                           const juce::String& newName) override;
+    
     //==============================================================================
     void getStateInformation(
-        juce::MemoryBlock& destData) override;
-
+                             juce::MemoryBlock& destData) override;
+    
     void setStateInformation(
-        const void* data,
-        int sizeInBytes) override;
-
+                             const void* data,
+                             int sizeInBytes) override;
+    
     //==============================================================================
     
     // level meters
@@ -69,7 +71,7 @@ public:
     {
         return inputLevelDb.load();
     }
-
+    
     float getOutputLevelDb() const
     {
         return outputLevelDb.load();
@@ -78,8 +80,8 @@ public:
     //==============================================================================
     
     juce::AudioProcessorValueTreeState parameters;
-
-private:
+    
+    private:
     //==============================================================================
     static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
     void parameterChanged(const juce::String& id, float newValue) override;
@@ -89,7 +91,9 @@ private:
     // level meters
     std::atomic<float> inputLevelDb  { -60.0f };
     std::atomic<float> outputLevelDb { -60.0f };
-
+    
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(
-        HypeClipperAudioProcessor)
+                                                 HypeClipperAudioProcessor)
 };
+
+}
